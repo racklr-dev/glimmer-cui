@@ -126,6 +126,18 @@
 
 ;; ---- pixels
 
+(defn pixel-at
+  "Rasterize and return [r g b a] at (x y) in CSS pixels."
+  [{:keys [ui sw width height scale] :as s} x y]
+  (let [w (long (* width scale)) h (long (* height scale))
+        px (ffi/alloc (* 4 w h))]
+    (try
+      (sw-render sw (raw/cui_get_draw_data ui) px w h (* 4 w) 0)
+      (let [i (* 4 (+ (* (long y) w) (long x)))]
+        [(ffi/read px :uint8 i) (ffi/read px :uint8 (inc i))
+         (ffi/read px :uint8 (+ i 2)) (ffi/read px :uint8 (+ i 3))])
+      (finally (ffi/free px)))))
+
 (defn screenshot!
   "Rasterize the latest frame into a PNG at `path`."
   [{:keys [ui sw width height scale]} path]
