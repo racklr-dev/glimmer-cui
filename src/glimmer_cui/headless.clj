@@ -36,6 +36,8 @@
 (ffi/defcfn ^:private sw-render "cui_sw_render" [:pointer :pointer :pointer :int :int :int :int] :void)
 (ffi/defcfn ^:private write-png "cui_write_png" [:string :pointer :int :int :int] :bool)
 
+(declare close!)
+
 (defn open
   "A session: a bare CUI context of `width` x `height` points with a software
   renderer attached. Options: :width :height :scale :theme :accent :dt."
@@ -49,8 +51,17 @@
     (raw/cui_set_renderer u iface)
     (ui/set-viewport u width height scale)
     (reset! b/loop-running? true)
-    {:ui u :sw sw :iface iface :width width :height height :scale scale :dt dt
-     :root (gc/root-node) :mounted (atom nil)}))
+    (let [s {:ui u :sw sw :iface iface :width width :height height :scale scale :dt dt
+             :root (gc/root-node) :mounted (atom nil) :closed? (atom false)}]
+      ;; A script that opens a session and never calls close! (drive_shots and
+      ;; friends) would otherwise leak the native CUI context + renderer threads,
+      ;; pinning process exit. Register a shutdown hook that closes the session
+      ;; only if it is still open at exit; a normal close! flips :closed? and the
+      ;; hook becomes a no-op.
+      (.addShutdownHook
+       (Runtime/getRuntime)
+       (Thread. (fn [] (when-not @(:closed? s) (try (close! s) (catch Throwable _ nil))))))
+      s)))
 
 (defn mount!
   "Mount hiccup (usually [component args...]) into the session's root."
@@ -72,7 +83,8 @@
 
 (defn close!
   "Unmount, destroy the context and release every node's memory."
-  [{:keys [ui sw iface root mounted]}]
+  [{:keys [ui sw iface root mounted closed?]}]
+  (when closed? (reset! closed? true))
   (when-let [m @mounted] (g/unmount! m root :cui/root))
   (reset! b/loop-running? false)
   (ui/destroy ui)
