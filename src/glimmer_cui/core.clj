@@ -189,10 +189,14 @@
   "glimmer's :create!."
   [tag props]
   (let [node (n/make tag (w/spec-for tag))]
-    (sync-cells! node nil props)
-    (compile! node props)
-    (when-let [f (:ref props)] (f node))
-    node))
+    (try
+      (sync-cells! node nil props)
+      (compile! node props)
+      (when-let [f (:ref props)] (f node))
+      node
+      (catch Throwable e
+        (n/dispose! node)
+        (throw e)))))
 
 (defn- patch-node! [_tag node old-props props]
   (when-not (= old-props props)
