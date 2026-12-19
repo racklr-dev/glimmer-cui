@@ -147,9 +147,12 @@
 
 (defn- compile! [node props]
   (when *stats* (swap! *stats* update :encodes (fnil inc 0)))
-  (let [spec (:spec node)]
+  (let [spec (:spec node)
+        cf (:compile spec)]
+    (when-not cf
+      (throw (ex-info "glimmer-cui: spec has no :compile" {:tag (:tag node) :spec spec})))
     (n/with-encoding node
-      #(let [e ((:compile spec) node props)
+      #(let [e (cf node props)
              scope? (if-let [f (:scope? spec)] (f props) (fn? e))]
          (vreset! (:emit node) (replay-fn node e (contains? props :ref) scope?))))
     (vreset! (:props node) props)))
