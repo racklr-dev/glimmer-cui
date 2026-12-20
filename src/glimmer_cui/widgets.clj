@@ -133,7 +133,7 @@
          :cell (cond-> (conj acc (n/cell-ptr node prop)) (= flag :count) (conj (n/cell-n node prop)))
          :cell-cap (conj acc (n/cell-ptr node prop) (n/cell-ptr node (count-key prop)) (n/cell-cap node prop))
          ;; for :opts the second slot is the struct name
-         :opts (conj acc (opts-ptr* wb prop p consumed)))))
+         :opts (conj acc (opts-ptr* wb prop p (or ek consumed))))))
    [] args))
 
 ;; ---- atoms inside option structs or arrays ({:selected sel} for an int*

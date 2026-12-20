@@ -533,7 +533,7 @@
    :icon-button
    {:c "bool cui_icon_button_ex(cui_ctx * ui, const char * icon, const cui_button_opts * opts)"
     :fn raw/cui_icon_button_ex
-    :args [[:str :icon] [:opts :cui_button_opts]]
+    :args [[:str :icon] [:opts :cui_button_opts #{:label}]]
     :cells []
     :ret [:bool]}
    :image
