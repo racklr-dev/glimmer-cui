@@ -244,6 +244,7 @@
     (let [root (root-node)
           u (raw/cui_app_ui app)
           deadline (when-let [ms (:auto-quit-ms opts)] (+ (System/currentTimeMillis) ms))
+          a11y-pump? (boolean (System/getenv "CUI_ACCESSIBILITY_SOCKET"))
           unmounted (atom false)]
       (reset! running-app app)
       (reset! current-ui u)
@@ -258,6 +259,8 @@
                 (if (> (System/currentTimeMillis) deadline)
                   (raw/cui_app_quit app)
                   (raw/cui_request_wakeup u (float 0.05))))
+              (when (and a11y-pump? (not deadline))
+                (raw/cui_request_wakeup u (float 0.05)))
               (recur))))
         (unmount!)
         (reset! unmounted true)

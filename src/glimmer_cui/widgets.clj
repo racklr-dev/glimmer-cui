@@ -33,7 +33,7 @@
             [glimmer-cui.tags :as tags]))
 
 (defn- reserved? [k]
-  (or (#{:key :ref} k)
+  (or (#{:key :ref :test-id} k)
       (and (keyword? k) (or (str/starts-with? (name k) "on-") (= "cui" (namespace k))))))
 
 (declare opts-ptr*)
