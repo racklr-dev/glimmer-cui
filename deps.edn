@@ -10,7 +10,7 @@
         jlt-commons/cui-jolt {:git/url "https://github.com/jlt-commons/cui-jolt"
                               :git/sha "a981b6cd3e99d1866497306b5afa5e70a640d46c"}}
 
- ;; libcui built from CUI bee4bfa (racklr-dev/CUI feat/a11y: semantic-tree serve,
+ ;; libcui built from CUI d2c8c7f (racklr-dev/CUI feat/a11y: semantic-tree serve,
  ;; menu-item + icon-button a11y fixes); cui_app_wake is in-tree, no patch needed.
  :jolt/native [{:name "cui"
                 :linux  ["native/libcui.so"]
@@ -26,7 +26,7 @@
  {:requires ([babashka.fs :as fs])
   :init (do (def mac? (re-find (re-pattern "(?i)mac") (System/getProperty "os.name")))
             (def lib-file (if mac? "libcui.dylib" "libcui.so"))
-            (def cui-commit "bee4bfa"))
+            (def cui-commit "d2c8c7f"))
   native {:doc "Clone CUI at the pinned commit, build native/libcui"
           :task (when-not (fs/exists? (str "native/" lib-file))
                   (when-not (fs/exists? "native/CUI")
