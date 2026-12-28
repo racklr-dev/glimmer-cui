@@ -7,11 +7,12 @@
  ;; this backend reuses to encode option structs once per prop change.
  :deps {jolt-lang/glimmer    {:git/url "https://github.com/jolt-lang/glimmer"
                               :git/tag "v0.2.3" :git/sha "d5e1a3933a4fb2a67c9027f482132a53fda7eeed"}
-        jlt-commons/cui-jolt {:git/url "https://github.com/jlt-commons/cui-jolt"
-                              :git/sha "a981b6cd3e99d1866497306b5afa5e70a640d46c"}}
+        racklr-dev/cui-jolt {:git/url "https://github.com/racklr-dev/cui-jolt"
+                             :git/sha "4f31b41451a5141971dfeeb6e8dedbf50c61730f"}}
 
- ;; libcui built from CUI d2c8c7f (racklr-dev/CUI feat/a11y: semantic-tree serve,
- ;; menu-item + icon-button a11y fixes); cui_app_wake is in-tree, no patch needed.
+ ;; libcui built from CUI dcac923 (racklr-dev/CUI master = upstream f6e58e6 +
+ ;; PR#352 semantics: cui_semantics_at/count/enable, cui_role, CUI_STATE_* bits);
+ ;; cui_app_wake is in-tree, no patch needed.
  :jolt/native [{:name "cui"
                 :linux  ["native/libcui.so"]
                 :darwin ["native/libcui.dylib"]
@@ -26,7 +27,7 @@
  {:requires ([babashka.fs :as fs])
   :init (do (def mac? (re-find (re-pattern "(?i)mac") (System/getProperty "os.name")))
             (def lib-file (if mac? "libcui.dylib" "libcui.so"))
-            (def cui-commit "d2c8c7f"))
+            (def cui-commit "dcac923"))
   native {:doc "Clone CUI at the pinned commit, build native/libcui"
           :task (when-not (fs/exists? (str "native/" lib-file))
                   (when-not (fs/exists? "native/CUI")
